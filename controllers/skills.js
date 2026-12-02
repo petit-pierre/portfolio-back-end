@@ -1,4 +1,5 @@
 const Skills = require("../models/skills");
+const { getPortfolioCache } = require("../services/portfolioContext");
 
 exports.createSkill = (req, res, next) => {
   const skill = new Skills({
@@ -16,9 +17,14 @@ exports.deleteSkill = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
+// exports.getSkills = (req, res, next) => {
+//   Skills.find()
+//     .then((skills) => res.status(200).json(skills))
+//     .catch((error) => res.status(400).json({ error }));
+// };
 exports.getSkills = (req, res, next) => {
-  Skills.find()
-    .then((skills) => res.status(200).json(skills))
+  getPortfolioCache()
+    .then(({ skills }) => res.status(200).json(skills))
     .catch((error) => res.status(400).json({ error }));
 };
 

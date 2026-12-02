@@ -1,26 +1,13 @@
 const Project = require("../models/projects");
 const Skill = require("../models/skills");
 const Tool = require("../models/tools");
-// Vérifie le nom exact du fichier dans /models (translations.js ou translation.js)
 const Translation = require("../models/translations");
+const Slide = require("../models/sliders");
 
-let cachedContext = null;
+let cache = null;
 let loadingPromise = null;
 
-async function buildPortfolioContext() {
-  const [projects, skills, tools, translations] = await Promise.all([
-    Project.find()
-      .select(
-        "french_title english_title category date best studie french_resum english_resum french_description english_description tools skills links -_id",
-      )
-      .lean(),
-    Skill.find().select("french_title english_title links -_id").lean(),
-    Tool.find().select("title categorie links -_id").lean(),
-    Translation.findOne()
-      .select("french.cv english.cv recommendation -_id")
-      .lean(),
-  ]);
-
+function formatChatbotContext({ projects, skills, tools, translations }) {
   const projectsText = projects
     .map((p) => {
       const stack = [
@@ -74,7 +61,8 @@ async function buildPortfolioContext() {
     )
     .join("\n");
 
-  const recommendationsText = (translations?.recommendation || [])
+  const mainTranslation = translations[0];
+  const recommendationsText = (mainTranslation?.recommendation || [])
     .map(
       (r) =>
         `- ${r.author}${r.link ? ` (${r.link})` : ""} : "${r.contentfr || r.contenteng}"`,
@@ -82,8 +70,8 @@ async function buildPortfolioContext() {
     .join("\n");
 
   const cvLinks = [
-    translations?.french?.cv ? `FR : ${translations.french.cv}` : null,
-    translations?.english?.cv ? `EN : ${translations.english.cv}` : null,
+    mainTranslation?.french?.cv ? `FR : ${mainTranslation.french.cv}` : null,
+    mainTranslation?.english?.cv ? `EN : ${mainTranslation.english.cv}` : null,
   ]
     .filter(Boolean)
     .join(" | ");
@@ -106,16 +94,42 @@ ${recommendationsText || "Aucune recommandation renseignée."}
 `.trim();
 }
 
-async function getPortfolioContext() {
-  if (cachedContext !== null) {
-    return cachedContext;
+async function loadAllData() {
+  const [projects, skills, tools, translations, sliders] = await Promise.all([
+    Project.find().lean(),
+    Skill.find().lean(),
+    Tool.find().lean(),
+    Translation.find().lean(),
+    Slide.find().lean(),
+  ]);
+
+  const chatbotContext = formatChatbotContext({
+    projects,
+    skills,
+    tools,
+    translations,
+  });
+
+  return {
+    projects,
+    skills,
+    tools,
+    translations,
+    sliders,
+    chatbotContext,
+  };
+}
+
+async function getPortfolioCache() {
+  if (cache !== null) {
+    return cache;
   }
 
   if (!loadingPromise) {
-    loadingPromise = buildPortfolioContext()
-      .then((text) => {
-        cachedContext = text;
-        return text;
+    loadingPromise = loadAllData()
+      .then((data) => {
+        cache = data;
+        return data;
       })
       .finally(() => {
         loadingPromise = null;
@@ -125,12 +139,20 @@ async function getPortfolioContext() {
   return loadingPromise;
 }
 
-async function refreshPortfolioContext() {
-  cachedContext = await buildPortfolioContext();
-  return cachedContext;
+// Helper dédié au chatbot
+async function getPortfolioContext() {
+  const data = await getPortfolioCache();
+  return data.chatbotContext;
+}
+
+// Rafraîchit toutes les collections + le contexte chatbot en une passe
+async function refreshPortfolioCache() {
+  cache = await loadAllData();
+  return cache;
 }
 
 module.exports = {
+  getPortfolioCache,
   getPortfolioContext,
-  refreshPortfolioContext,
+  refreshPortfolioCache,
 };

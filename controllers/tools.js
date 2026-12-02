@@ -1,4 +1,5 @@
 const Tools = require("../models/tools");
+const { getPortfolioCache } = require("../services/portfolioContext");
 
 exports.createTool = (req, res, next) => {
   const tool = new Tools({
@@ -16,9 +17,14 @@ exports.deleteTool = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
+// exports.getTools = (req, res, next) => {
+//   Tools.find()
+//     .then((tools) => res.status(200).json(tools))
+//     .catch((error) => res.status(400).json({ error }));
+// };
 exports.getTools = (req, res, next) => {
-  Tools.find()
-    .then((tools) => res.status(200).json(tools))
+  getPortfolioCache()
+    .then(({ tools }) => res.status(200).json(tools))
     .catch((error) => res.status(400).json({ error }));
 };
 

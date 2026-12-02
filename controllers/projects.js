@@ -1,4 +1,5 @@
 const Projects = require("../models/projects");
+const { getPortfolioCache } = require("../services/portfolioContext");
 
 exports.createProject = (req, res, next) => {
   const project = new Projects({
@@ -11,9 +12,23 @@ exports.createProject = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
+// exports.getProject = (req, res, next) => {
+//   Projects.findOne({ _id: req.params.id })
+//     .then((project) => res.status(200).json(project))
+//     .catch((error) => res.status(404).json({ error }));
+// };
+
 exports.getProject = (req, res, next) => {
-  Projects.findOne({ _id: req.params.id })
-    .then((project) => res.status(200).json(project))
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(404).json({ error: "Identifiant de projet invalide" });
+  }
+
+  getPortfolioCache()
+    .then(({ projects }) => {
+      const project =
+        projects.find((p) => String(p._id) === req.params.id) || null;
+      return res.status(200).json(project);
+    })
     .catch((error) => res.status(404).json({ error }));
 };
 
@@ -57,8 +72,13 @@ exports.deleteProject = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
+// exports.getProjects = (req, res, next) => {
+//   Projects.find()
+//     .then((projects) => res.status(200).json(projects))
+//     .catch((error) => res.status(400).json({ error }));
+// };
 exports.getProjects = (req, res, next) => {
-  Projects.find()
-    .then((projects) => res.status(200).json(projects))
+  getPortfolioCache()
+    .then(({ projects }) => res.status(200).json(projects))
     .catch((error) => res.status(400).json({ error }));
 };
