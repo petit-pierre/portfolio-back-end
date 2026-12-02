@@ -19,6 +19,43 @@ tags:
   - name: Utilisateurs
   - name: Chat
 paths:
+  /api/cache/refresh:
+    post:
+      tags: [Cache]
+      summary: Forcer le rafraîchissement du cache en mémoire
+      description: Recharge toutes les collections du portfolio et régénère le contexte du chatbot depuis MongoDB.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Cache rechargé avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  counts:
+                    type: object
+                    properties:
+                      projects:
+                        type: integer
+                      skills:
+                        type: integer
+                      tools:
+                        type: integer
+                      translations:
+                        type: integer
+                      sliders:
+                        type: integer
+                  refreshedAt:
+                    type: string
+                    format: date-time
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/ServerError"
   /api/projects:
     get:
       tags: [Projets]

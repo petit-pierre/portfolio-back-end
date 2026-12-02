@@ -10,6 +10,7 @@ const toolsRoutes = require("./routes/tools");
 const pictureRoutes = require("./routes/pictures");
 const likesRoutes = require("./routes/likes");
 const chatRoutes = require("./routes/chat");
+const cacheRoutes = require("./routes/cache");
 const app = express();
 const { getPortfolioContext } = require("./services/portfolioContext");
 const swaggerUi = require("swagger-ui-express");
@@ -57,6 +58,7 @@ app.use("/api/tools", toolsRoutes);
 app.use("/api/pictures", pictureRoutes);
 app.use("/api/likes", likesRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/cache", cacheRoutes);
 app.use("/", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 module.exports = app;
