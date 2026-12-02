@@ -11,6 +11,7 @@ const pictureRoutes = require("./routes/pictures");
 const likesRoutes = require("./routes/likes");
 const chatRoutes = require("./routes/chat");
 const app = express();
+const { getPortfolioContext } = require("./services/portfolioContext");
 const swaggerUi = require("swagger-ui-express");
 const YAML = require("yamljs");
 const path = require("path");
@@ -19,7 +20,11 @@ const swaggerDocument = YAML.load(path.join(__dirname, "./swagger.yaml"));
 
 mongoose
   .connect(process.env.MONGODB_URI)
-  .then(() => console.log("Connexion à MongoDB réussie !"))
+  .then(() => {
+    console.log("Connexion à MongoDB réussie !");
+    // Hydrate le cache en RAM dès le démarrage s'il est vide
+    return getPortfolioContext();
+  })
   .catch((err) => console.log("Connexion à MongoDB échouée !", err));
 
 app.use(express.json());

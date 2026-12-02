@@ -61,8 +61,8 @@ cron.schedule("0 * * * *", async () => {
             : parseMarkdownToHtml(m.content);
 
           return `
-            <div style="width: 100%; background-color: ${bgColor}; text-align: ${alignment}; color: ${textColor}; padding: 15px 20px; box-sizing: border-box; border-bottom: 1px solid #eaeaea; font-family: Arial, sans-serif;">
-              <strong style="font-size: 12px; opacity: 0.8; text-transform: uppercase; display: block; margin-bottom: 5px;">${senderLabel}</strong>
+            <div style="width: 100%; background-color: ${bgColor}; color: ${textColor}; padding: 15px 20px; box-sizing: border-box; border-bottom: 1px solid #eaeaea; font-family: Arial, sans-serif;">
+              <strong style="font-size: 12px; opacity: 0.8; text-transform: uppercase; text-align: ${alignment}; display: block; margin-bottom: 5px;">${senderLabel}</strong>
               <div style="font-size: 14px; line-height: 1.5; white-space: pre-wrap;">${formattedContent}</div>
             </div>
           `;

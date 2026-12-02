@@ -1,15 +1,21 @@
 const express = require("express");
 const translationsCtrl = require("../controllers/translations");
 const auth = require("../middleware/auth");
+const syncPortfolioCache = require("../middleware/syncPortfolioCache");
 const router = express.Router();
 
-router.post("/", auth, translationsCtrl.createTranslation);
+router.post("/", auth, syncPortfolioCache, translationsCtrl.createTranslation);
 
 router.get("/:id", translationsCtrl.getTranslation);
 
-router.put("/:id", auth, translationsCtrl.putTranslation);
+router.put("/:id", auth, syncPortfolioCache, translationsCtrl.putTranslation);
 
-router.delete("/:id", auth, translationsCtrl.deleteTranslation);
+router.delete(
+  "/:id",
+  auth,
+  syncPortfolioCache,
+  translationsCtrl.deleteTranslation,
+);
 
 router.get("/", translationsCtrl.getTranslations);
 
