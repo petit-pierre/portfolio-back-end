@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Projects = require("../models/projects");
 const { getPortfolioCache } = require("../services/portfolioContext");
 
@@ -27,7 +28,11 @@ exports.getProject = (req, res, next) => {
 };
 
 exports.putProject = (req, res, next) => {
-  Projects.updateOne({ _id: req.params.id }, { ...req.body })
+  Projects.updateOne(
+    { _id: req.params.id },
+    { ...req.body },
+    { runValidators: true },
+  )
     .then(() => res.status(200).json({ message: "projet modifié !" }))
     .catch((error) => res.status(400).json({ error }));
 };

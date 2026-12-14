@@ -12,11 +12,6 @@ exports.createTranslation = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
-// exports.getTranslation = (req, res, next) => {
-//   Translations.findOne({ _id: req.params.id })
-//     .then((translation) => res.status(200).json(translation))
-//     .catch((error) => res.status(404).json({ error }));
-// };
 exports.getTranslation = (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res
@@ -34,7 +29,11 @@ exports.getTranslation = (req, res, next) => {
 };
 
 exports.putTranslation = (req, res, next) => {
-  Translations.updateOne({ _id: req.params.id }, { ...req.body })
+  Translations.updateOne(
+    { _id: req.params.id },
+    { ...req.body },
+    { runValidators: true },
+  )
     .then(() => res.status(200).json({ message: "translation modifié !" }))
     .catch((error) => res.status(400).json({ error }));
 };
@@ -45,11 +44,6 @@ exports.deleteTranslation = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
-// exports.getTranslations = (req, res, next) => {
-//   Translations.find()
-//     .then((translations) => res.status(200).json(translations))
-//     .catch((error) => res.status(400).json({ error }));
-// };
 exports.getTranslations = (req, res, next) => {
   getPortfolioCache()
     .then(({ translations }) => res.status(200).json(translations))

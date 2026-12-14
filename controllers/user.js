@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 require("dotenv").config();
 const User = require("../models/user");
 const bcrypt = require("bcryptjs");

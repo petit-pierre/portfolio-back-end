@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Tools = require("../models/tools");
 const { getPortfolioCache } = require("../services/portfolioContext");
 
@@ -17,11 +18,6 @@ exports.deleteTool = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
-// exports.getTools = (req, res, next) => {
-//   Tools.find()
-//     .then((tools) => res.status(200).json(tools))
-//     .catch((error) => res.status(400).json({ error }));
-// };
 exports.getTools = (req, res, next) => {
   getPortfolioCache()
     .then(({ tools }) => res.status(200).json(tools))
@@ -29,7 +25,11 @@ exports.getTools = (req, res, next) => {
 };
 
 exports.putTool = (req, res, next) => {
-  Tools.updateOne({ _id: req.params.id }, { ...req.body })
+  Tools.updateOne(
+    { _id: req.params.id },
+    { ...req.body },
+    { runValidators: true },
+  )
     .then(() => res.status(200).json({ message: "tool modifié !" }))
     .catch((error) => res.status(400).json({ error }));
 };

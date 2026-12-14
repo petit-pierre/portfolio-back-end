@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Skills = require("../models/skills");
 const { getPortfolioCache } = require("../services/portfolioContext");
 
@@ -17,11 +18,6 @@ exports.deleteSkill = (req, res, next) => {
     .catch((error) => res.status(400).json({ error }));
 };
 
-// exports.getSkills = (req, res, next) => {
-//   Skills.find()
-//     .then((skills) => res.status(200).json(skills))
-//     .catch((error) => res.status(400).json({ error }));
-// };
 exports.getSkills = (req, res, next) => {
   getPortfolioCache()
     .then(({ skills }) => res.status(200).json(skills))
@@ -29,7 +25,11 @@ exports.getSkills = (req, res, next) => {
 };
 
 exports.putSkill = (req, res, next) => {
-  Skills.updateOne({ _id: req.params.id }, { ...req.body })
+  Skills.updateOne(
+    { _id: req.params.id },
+    { ...req.body },
+    { runValidators: true },
+  )
     .then(() => res.status(200).json({ message: "skill modifié !" }))
     .catch((error) => res.status(400).json({ error }));
 };
