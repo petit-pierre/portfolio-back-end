@@ -8,11 +8,17 @@ const MIME_TYPES = {
   "image/webp": "webp",
 };
 
+const FIXED_FILENAMES = ["cv_aubree_pierre_fr.pdf", "cv_aubree_pierre_eng.pdf"];
+
 const storage = multer.diskStorage({
   destination: (req, file, callback) => {
     callback(null, "images");
   },
   filename: (req, file, callback) => {
+    if (FIXED_FILENAMES.includes(file.originalname)) {
+      return callback(null, file.originalname);
+    }
+
     const originalName = file.originalname.split(" ").join("_");
     const filenameArray = originalName.split(".");
     filenameArray.pop();

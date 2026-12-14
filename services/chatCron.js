@@ -24,7 +24,7 @@ const parseMarkdownToHtml = (text) => {
       .replace(/\*(.*?)\*/g, "<em>$1</em>")
       .replace(
         /\[([^\]]+)\]\(([^)]+)\)/g,
-        '<a href="$2" target="_blank" style="color: #99477a; text-decoration: underline;">$1</a>',
+        '<a href="$2" target="_blank" style="text-decoration: underline;">$1</a>',
       )
       // Sauts de ligne : \n -> <br>
       .replace(/\n/g, "<br>")
