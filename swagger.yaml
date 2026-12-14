@@ -725,6 +725,12 @@ components:
       properties:
         _id:
           $ref: "#/components/schemas/MongoId"
+        portfolio:
+          type: boolean
+          description: Afficher le projet sur le portfolio.
+        agence:
+          type: boolean
+          description: Afficher le projet côté agence.
         best:
           type: boolean
         studie:
@@ -807,6 +813,8 @@ components:
       allOf:
         - $ref: "#/components/schemas/Project"
       required:
+        - portfolio
+        - agence
         - best
         - studie
         - french_title
