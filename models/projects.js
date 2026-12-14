@@ -1,8 +1,10 @@
 const mongoose = require("mongoose");
 
 const projectsSchema = mongoose.Schema({
-  best: { type: Boolean, require: true },
-  studie: { type: Boolean, require: true },
+  portfolio: { type: Boolean, required: true },
+  agence: { type: Boolean, required: true },
+  best: { type: Boolean, required: true },
+  studie: { type: Boolean, required: true },
   french_title: { type: String, required: true },
   english_title: { type: String, required: true },
   category: { type: String, required: true },
