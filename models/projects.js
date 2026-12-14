@@ -22,8 +22,8 @@ const projectsSchema = mongoose.Schema({
 
   links: [
     {
-      url: { type: String, required: true },
-      category: { type: String, required: true },
+      url: { type: String },
+      category: { type: String },
     },
   ],
   sliders: [
